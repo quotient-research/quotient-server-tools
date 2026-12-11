@@ -8,35 +8,35 @@ Codename: dev
 Architectures: amd64
 Components: main
 Description: Quotient server tools - development channel (bleeding edge)
-Date: Fri, 11 Dec 2026 01:37:49 UTC
+Date: Fri, 11 Dec 2026 16:25:42 UTC
 MD5Sum:
  48b08c43b627865e40d3606d7d3fe2d7 953 main/binary-all/Packages
  da93369755c936c40af4e37320a0a6ae 620 main/binary-all/Packages.gz
- da2d9de6738f32d16fe12a3d89db1d2a 862 main/binary-amd64/Packages
- b6666d8a54cc417e081b074e9d9013b7 579 main/binary-amd64/Packages.gz
+ 406886fe440cbc1acf6acdf71f423fff 862 main/binary-amd64/Packages
+ 6d586a61d33d414015711d87364f4a2c 577 main/binary-amd64/Packages.gz
 SHA1:
  d0c5660c948f0544c76a0c99a4681d86e2fd3793 953 main/binary-all/Packages
  a1cac8aa249152bd7a4105655540e9940f63d599 620 main/binary-all/Packages.gz
- 93bd0a66414c0ecbad4cc3e60c66dfd65aaa938f 862 main/binary-amd64/Packages
- 5219e26e784f315fcc3cd8118e891fc0d509d791 579 main/binary-amd64/Packages.gz
+ d7bdd20ab4750454d3bc2756ed6bfac17a493918 862 main/binary-amd64/Packages
+ cc492c7cf3f78e11f87be1e2f89d1e45405797df 577 main/binary-amd64/Packages.gz
 SHA256:
  194020af92bed2dedc2d1308bbc4d3feaf1ac11c189ac8310b5b5bd403ae28c9 953 main/binary-all/Packages
  139d3b4a1c3d86926a8d74ae3383fd938314bd6332e862b26fa093440bb59106 620 main/binary-all/Packages.gz
- 3612c82ac2045cdc4d5b589ea82079c0541741f81f7ed6503afdece50b4414fc 862 main/binary-amd64/Packages
- 7d04c0596ca9cdd98b46678c84100265613a71581e54c6ad4af97428fb4530fe 579 main/binary-amd64/Packages.gz
+ a9facab274d98784def05a93371dbcf7869fa8440a44c09c33078a21da6c5778 862 main/binary-amd64/Packages
+ ad04910541f2dc2876439d9f638223dd90f0cac57c9bffff186974061fdba45a 577 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEElbIxTnIMDIG4GDug8xTPXSnYZ14FAmsbU+4ACgkQ8xTPXSnY
-Z14lUg/9E5tCGgW170n2xZHrp+s7fK/4TBGpahrd3LYlfCixZm7nz77hNA79Ewhr
-cksIUuTD7DNWUV3qJ6DCi9rdKeMnzUPwm1XNQlt8a8MtyPK2AxsUjC0F8jBuvc93
-a99HPKV30T8nsWyaqIr+nzPBXDsJqnABvM9giawKbEsNfWTq7xsXiNHuYXaE5fiP
-6C71E3QQdo7Z0JPuMGAx4IoooHkEqG9B1OPTApVEJrh9OeZmvzZVP2QqFMrrUsjo
-FVl8+HfDPkTo9mXvJNOVexaW8nO42Hq0SBg0IKrxCHPl9BAxBXal+u9CSW8Isd0z
-doaxKE6dCj2582oj9LA1sgqDLrWtjjFPnOVVDTxSKHcPoks0+aEJQRRsDZUkcKr7
-fAdkV/6zNfnNL/4X9w+ZV+1xi0VCnqKLNuubqwEIddioqmyqtDzYjyJEikt4suqD
-b4NrH+GVfBArqyrtZS2Ms8wXd5EdRZ4G5wMgLdYem6ANI+kJux1KdVR4heKdE1zE
-GX591b5BHJ25RI1WzCOIzTmfPQxFSAjYDxQkjINii+5j4tyYLqinabOGykYOO7Ei
-7evAahBtQWL1lh/RKDZP4rWt767EGO1MDzT4QPyVYISQVAf9vMdFmCIcDU8zlLB7
-tFEwzlgCAQfk7Ery36xfpMKRG6LKGseaJKkcLwwtlEbUwDzCr5A=
-=bKFU
+iQIzBAEBCgAdFiEElbIxTnIMDIG4GDug8xTPXSnYZ14FAmscJAYACgkQ8xTPXSnY
+Z1697hAAtPmiR1Lr7rjdK86s7MNrGd4FWdb0xGw5OjLuViyruJO9oItxGJPa/7Le
+GU6WF43wkhLDCdPrRlC1ajqMvUsc3U14X1W2qeNboiSw5ID/j5zfZR+Uyx5GcTAw
+zx0VNVUDek+dpgbYfxmpXvFaRMoqcC+VDNYevJkQpV70ohoOZlDVKI8YyHZfWLjD
+1Sppu+wDDokYmB43omJljIK4H2QOz+qMaSsv/kwQB4CXCgXXiTMpOgurq34rp3PX
+BprE1ywZx56XRqoIwLmlGfEWMHJvrhlR2jF2AIXrsKfC3/S6cFZN8HKCLDp8fq65
+gUk2/9KzoLXiBpFngGV/xxkikr4SORfHVrnDC+YPgCln96m2QTPvU5iKemSwIRt/
+l1mzJXG1VDprPLqGk+u5Emttxx373O6HUcbQxWGjv5BcanQ3fWiTTtssSdDqycbA
+tR8hc5RSoAosAIzofdtjjj+rh5kp50tYP34FGSX9xF6BFpNWClPdlHttvqFbVwKQ
+nBP3LED5zDmw6HaAsa3uqjYxTeNGLTCSayrrE0OnBj7P+iXr0spcwakSCc7Nj3OA
+sbdicgSUbAsHjCEZQz48CtPcUVc0tO8bYoIOOTGa10ue7Icu8nlUMMquA0XXGIHZ
+ZKbDFAOObEl9E5YeP+2c4hUE6oRUKM6iDlOdHnQd4b/2JmeX7gw=
+=p6mB
 -----END PGP SIGNATURE-----

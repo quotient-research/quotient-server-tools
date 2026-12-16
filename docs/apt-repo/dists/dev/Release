@@ -5,19 +5,19 @@ Codename: dev
 Architectures: amd64
 Components: main
 Description: Quotient server tools - development channel (bleeding edge)
-Date: Wed, 16 Dec 2026 20:44:14 UTC
+Date: Wed, 16 Dec 2026 20:51:34 UTC
 MD5Sum:
  48b08c43b627865e40d3606d7d3fe2d7 953 main/binary-all/Packages
  da93369755c936c40af4e37320a0a6ae 620 main/binary-all/Packages.gz
- c7be1135aec6fb20073badb70d02c725 870 main/binary-amd64/Packages
- f6caae0330fb32ed273441773ec8f3f3 583 main/binary-amd64/Packages.gz
+ b150fcf63c85480948d813ed6c2a2dd8 870 main/binary-amd64/Packages
+ 9b4e357f8a4e8e31d30a648b38f329cf 583 main/binary-amd64/Packages.gz
 SHA1:
  d0c5660c948f0544c76a0c99a4681d86e2fd3793 953 main/binary-all/Packages
  a1cac8aa249152bd7a4105655540e9940f63d599 620 main/binary-all/Packages.gz
- 0d37062a7a4cf5662c97d1a69e61da5f1a7b7aed 870 main/binary-amd64/Packages
- c1e805019656e2e1831e3749e2e0f6cf2e71ec78 583 main/binary-amd64/Packages.gz
+ b650b54f3ecbb9973112f6453e42749f404f94e4 870 main/binary-amd64/Packages
+ 62dcf8c09a12ca81d5060d1a24d4a125f2fed8df 583 main/binary-amd64/Packages.gz
 SHA256:
  194020af92bed2dedc2d1308bbc4d3feaf1ac11c189ac8310b5b5bd403ae28c9 953 main/binary-all/Packages
  139d3b4a1c3d86926a8d74ae3383fd938314bd6332e862b26fa093440bb59106 620 main/binary-all/Packages.gz
- 4640be4238792b03817fa0dff5b698054b6768d1587db6248486de3221d281a5 870 main/binary-amd64/Packages
- 112301238cd2282d1dc067f6f3f2c03267aeeea65602e248b115b3dd4b00c4db 583 main/binary-amd64/Packages.gz
+ 3a314862476e7f3f96eade10903994a1e7f0df1b328d5fc8295b144b198bd2a8 870 main/binary-amd64/Packages
+ d61a2bff06772d3ae1df56689a66a7be1bf111a7c8e0fc7d139cf46323053620 583 main/binary-amd64/Packages.gz

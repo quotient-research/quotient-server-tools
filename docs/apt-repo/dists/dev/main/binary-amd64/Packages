@@ -1,15 +1,15 @@
 Package: quotient-server-tools
-Version: 1.409
+Version: 1.410
 Architecture: amd64
 Maintainer: Quotient <support@quotientsoft.com>
 Depends: bash, systemd, tzdata, curl, ca-certificates, jq,
          iproute2, psmisc, openssl,
          avahi-daemon, snapd
-Filename: pool/dev/main/q/quotient-server-tools/quotient-server-tools_1.409_amd64.deb
-Size: 3375398
-MD5sum: 7d639288a3d365b76f16ba5f6b349e2b
-SHA1: 1fb8edda0628e509002786a500392f78b4da2eac
-SHA256: 685337e9eee89366e0de459a6d5499cc63247591e0d76fa81d3c1f9b46556728
+Filename: pool/dev/main/q/quotient-server-tools/quotient-server-tools_1.410_amd64.deb
+Size: 3375314
+MD5sum: cb3810e8307a84180ec270b87eb1a37e
+SHA1: 8b21fdf185c7afa828fef19915cb9a9d71a48647
+SHA256: 2e3cb5d6b8e0d067d756230f4f51d9e6645053eb7863d5c023d0dba414bfbf11
 Section: admin
 Priority: optional
 Description: Quotient server automation tools and scripts

@@ -207,6 +207,13 @@ if [ "${QUOTIENT_INSTALL_SAMBA:-}" = include ] && [ ! -x /usr/sbin/smbd ]; then
 fi
 
 # Install or upgrade quotient-server-tools
+# Capture the old package state before apt. The setup link still belongs on a
+# repeat run, but the extra first-install guidance does not.
+SHOW_REMOTE_NOTE=1
+if [ "${DEBIAN_FRONTEND:-}" = noninteractive ] ||
+    [ "$(dpkg-query -W -f='${db:Status-Status}' quotient-server-tools 2>/dev/null || true)" = installed ]; then
+    SHOW_REMOTE_NOTE=0
+fi
 echo "Installing quotient-server-tools..."
 INSTALL_OUTPUT=$(apt-get install -y quotient-server-tools 2>&1)
 INSTALL_EXIT=$?
@@ -237,7 +244,9 @@ else
 fi
 
 echo ""
-echo "=== Setup Complete ==="
+# Not a "complete" headline: first setup keeps running after apt returns, and the
+# mainframe is set up only once it is claimed.
+echo "=== Software installed. Your Mainframe may still be starting. ==="
 echo ""
 echo "Your server is now configured to:"
 echo "  - Pull packages from: $REPO_URL (channel: ${CHANNEL})"
@@ -254,5 +263,5 @@ echo "To change channel: edit /etc/quotient/channel and run: sudo apt-get update
 if [ -f /var/lib/quotient/setup-code ] && command -v quotient >/dev/null 2>&1; then
     echo ""
     echo "=== Set up your mainframe ==="
-    quotient setup-code || true
+    QUOTIENT_SETUP_REMOTE_NOTE="$SHOW_REMOTE_NOTE" quotient setup-code || true
 fi

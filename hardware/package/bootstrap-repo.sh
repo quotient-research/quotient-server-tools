@@ -26,15 +26,17 @@
 
 set -e
 
+# apt's messages are searched below, so ask for them in English. Some programs
+# read LANGUAGE before LC_ALL.
+export LC_ALL=C.UTF-8 LANGUAGE=
+
 # Configuration - Hardcoded for quotient-research/quotient-server-tools
 GITHUB_ORG="quotient-research"
 REPO_NAME="quotient-server-tools"
-BRANCH="main"
 
 # Channel selection: defaults to stable for production
 CHANNEL="${QUOTIENT_CHANNEL:-stable}"
 
-# Validate channel
 case "$CHANNEL" in
     dev|preview|stable) ;;
     *)
@@ -65,32 +67,65 @@ for KEY in http_port samba firewall auto_update desktop_shortcut; do
     esac
     INSTALL_SETTINGS="$INSTALL_SETTINGS $KEY=$VALUE"
 done
-# Install profiles and the settings that went with them were removed (#273).
-for KEY in PROFILE HOSTNAME BLUETOOTH DOCKER SSH; do
-    VAR="QUOTIENT_INSTALL_$KEY"
-    if [ -n "${!VAR:-}" ]; then
-        echo "ℹ️  $VAR is no longer used (there is one install mode); ignoring it"
-    fi
-done
 
 REPO_URL="https://${GITHUB_ORG}.github.io/${REPO_NAME}/apt-repo"
 KEY_URL="${REPO_URL}/repo.gpg"
+SUPPORT_EMAIL="support@quotientsoft.com"
+
+# apt_failed WHAT OUTPUT: stop with what went wrong, apt's own errors and what to
+# do about them. This script is the first thing a new person runs.
+apt_failed() {
+    local errors
+    # The lines apt, dpkg and our preinst mark as errors, with the indented ones that explain them.
+    errors=$(echo "$2" | awk '/^(❌|(E|W|Err|dpkg):)/ { on = 1; print; next } on && /^ / { print; next } { on = 0 }' | tail -n 10)
+    [ -n "$errors" ] || errors=$(echo "$2" | tail -n 10)
+    echo "❌ $1"
+    echo "$errors" | sed 's/^/   /'
+    echo ""
+    echo "What to do:"
+    case "$errors" in
+        *"get lock"*|*"acquire the dpkg"*|*"lock directory"*)
+            echo "  Another program is installing or updating software, often Ubuntu's own automatic updates."
+            echo "  Wait a few minutes, then run the same command again." ;;
+        *"is too old for this update"*)
+            echo "  Run the commands above, not this one again. After that your Mainframe updates itself." ;;
+        *"dpkg was interrupted"*)
+            echo "  An earlier installation on this computer was interrupted. Finish it, then run the same command again:"
+            echo "    sudo dpkg --configure -a" ;;
+        *"enough free space"*|*"No space left"*)
+            echo "  The disk is full. Free some space, then run the same command again." ;;
+        *"Could not resolve"*|*"emporary failure"*|*"Could not connect"*|*"onnection "*|*"Failed to fetch"*)
+            echo "  This computer could not reach the address above. Check its internet connection, then run the same command again."
+            echo "  If the address isn't one of Quotient's, the problem is in a package source you added: fix or remove it in /etc/apt/sources.list.d." ;;
+        *)
+            echo "  Fix the error above, then run the same command again."
+            echo "  If you can't, send this output to ${SUPPORT_EMAIL}." ;;
+    esac
+    exit 1
+}
 
 echo "=== Setting up Quotient APT Repository ==="
 echo "Repository URL: $REPO_URL"
 echo "Channel: $CHANNEL"
 echo ""
 
-# Check if running as root
 if [ "$(id -u)" -ne 0 ]; then
-    echo "❌ This script must be run as root (use sudo)"
+    echo "❌ This script must run as root. Put sudo before bash, as in: curl … | sudo bash"
     exit 1
 fi
 
-# Install required tools
 echo "Installing required tools..."
-apt-get update -qq
-apt-get install -y -qq curl gpg apt-transport-https >/dev/null 2>&1 || true
+# A failing command substitution ends a `set -e` script on its own line, so each
+# one below hands its failure to `||`.
+APT_OUTPUT=$(apt-get update -qq 2>&1) || apt_failed "Could not refresh this computer's package lists" "$APT_OUTPUT"
+apt-get install -y -qq -o DPkg::Lock::Timeout=120 curl gpg apt-transport-https >/dev/null 2>&1 || true
+for TOOL in curl gpg; do
+    if ! command -v "$TOOL" >/dev/null 2>&1; then
+        echo "❌ $TOOL is missing and could not be installed. Run: sudo apt-get install -y $TOOL"
+        echo "   Then run the same command again."
+        exit 1
+    fi
+done
 
 # Download the repository signing key and check it is the one we publish
 # (ecosystem #273). There is no unsigned fallback: a key that fails the check
@@ -101,6 +136,7 @@ echo "Downloading and verifying the repository signing key..."
 KEY_TMP=$(mktemp)
 if ! curl -fsSL "$KEY_URL" -o "$KEY_TMP"; then
     echo "❌ Could not download the repository signing key from $KEY_URL"
+    echo "   Check this computer's internet connection, then run the same command again."
     rm -f "$KEY_TMP"; exit 1
 fi
 KEY_FPR=$(gpg --show-keys --with-colons "$KEY_TMP" 2>/dev/null | awk -F: '/^fpr/{print $10; exit}')
@@ -108,6 +144,8 @@ if [ "$KEY_FPR" != "$QUOTIENT_REPO_KEY_FINGERPRINT" ]; then
     echo "❌ The repository signing key does not match the expected fingerprint"
     echo "   expected: $QUOTIENT_REPO_KEY_FINGERPRINT"
     echo "   got:      ${KEY_FPR:-not a valid key}"
+    echo "   Nothing was installed. Something may have changed the download on its way here. Try again from"
+    echo "   another network, and if the message stays, tell ${SUPPORT_EMAIL}."
     rm -f "$KEY_TMP"; exit 1
 fi
 gpg --dearmor < "$KEY_TMP" > /usr/share/keyrings/quotient.gpg
@@ -115,63 +153,35 @@ chmod 644 /usr/share/keyrings/quotient.gpg
 rm -f "$KEY_TMP"
 echo "✅ Signing key verified ($KEY_FPR)"
 
-# Add repository to sources.list.d
 echo "Adding repository to APT sources..."
 REPO_LINE="deb [signed-by=/usr/share/keyrings/quotient.gpg] ${REPO_URL} ${CHANNEL} main"
 
-# Check if already added (always update to ensure correct channel)
-if [ -f /etc/apt/sources.list.d/quotient.list ]; then
-    echo "$REPO_LINE" > /etc/apt/sources.list.d/quotient.list
-    echo "✅ Repository updated (channel: ${CHANNEL})"
-else
-    echo "$REPO_LINE" > /etc/apt/sources.list.d/quotient.list
-    echo "✅ Repository added (channel: ${CHANNEL})"
-fi
+echo "$REPO_LINE" > /etc/apt/sources.list.d/quotient.list
+echo "✅ Repository added (channel: ${CHANNEL})"
 
-# Update package lists
 echo "Updating package lists..."
-UPDATE_OUTPUT=$(apt-get update -qq 2>&1)
-UPDATE_EXIT=$?
-
-if [ $UPDATE_EXIT -ne 0 ] || echo "$UPDATE_OUTPUT" | grep -qi "Err:.*quotient\|404\|not found"; then
-    echo "⚠️  Warning: Some errors occurred while updating"
-    echo "$UPDATE_OUTPUT" | grep -i "quotient\|Err:\|404" | head -3 || true
-    echo ""
-    echo "Troubleshooting:"
-    echo "  - Verify GitHub Pages is enabled at: https://github.com/${GITHUB_ORG}/${REPO_NAME}/settings/pages"
-    echo "  - Check repository is accessible: curl -I ${REPO_URL}/dists/${CHANNEL}/Release"
-    echo "  - Repository URL: ${REPO_URL}"
-    exit 1
-else
-    echo "✅ Package lists updated"
+APT_OUTPUT=$(apt-get update -qq 2>&1) || apt_failed "Could not refresh the package lists" "$APT_OUTPUT"
+# To apt an unreachable repository is a warning, with exit status 0.
+if echo "$APT_OUTPUT" | grep -q "Failed to fetch.*${REPO_NAME}"; then
+    apt_failed "Could not reach the Quotient package repository" "$APT_OUTPUT"
 fi
+echo "✅ Package lists updated"
 
-# Verify package is available before attempting installation
-echo "Checking package availability..."
-if apt-cache show quotient-server-tools >/dev/null 2>&1; then
-    echo "✅ Package found in repository"
-else
-    echo "❌ Package not found in APT cache"
+if ! apt-cache show quotient-server-tools >/dev/null 2>&1; then
+    echo "❌ The Quotient package is not in the repository's ${CHANNEL} channel for this computer ($(dpkg --print-architecture 2>/dev/null || uname -m))."
+    echo "   Repository: ${REPO_URL}"
     echo ""
-    echo "Debugging information:"
-    echo "  Repository URL: ${REPO_URL}"
-    echo "  Channel: ${CHANNEL}"
-    echo "  Checking repository structure..."
-    curl -sI "${REPO_URL}/dists/${CHANNEL}/Release" | head -3 || echo "  ⚠️  Cannot access Release file"
-    echo ""
-    echo "  Available packages from repository:"
-    apt-cache search --names-only . | grep -i quotient || echo "  No packages found matching 'quotient'"
-    echo ""
-    echo "  Direct package list check:"
-    curl -s "${REPO_URL}/dists/${CHANNEL}/main/binary-amd64/Packages" | grep "^Package:" | head -5 || echo "  Cannot read Packages file"
-    echo ""
-    echo "Troubleshooting:"
-    echo "  1. Verify repository is accessible: curl -I ${REPO_URL}/dists/${CHANNEL}/Release"
-    echo "  2. Check package exists: curl ${REPO_URL}/dists/${CHANNEL}/main/binary-amd64/Packages | grep -A10 'quotient-server-tools'"
-    echo "  3. Verify GitHub Pages is enabled: https://github.com/${GITHUB_ORG}/${REPO_NAME}/settings/pages"
-    echo "  4. Try manual update: sudo apt-get update -o Acquire::Check-Valid-Until=false"
+    echo "What to do:"
+    echo "  Quotient needs a 64-bit Intel or AMD computer (amd64). If this is one, run the same command again in a few"
+    echo "  minutes, and if the message stays, send this output to ${SUPPORT_EMAIL}."
     exit 1
 fi
+
+# Before the package installs: postinst points the APT source and the update
+# schedule at this channel, and first setup reads it.
+mkdir -p /etc/quotient
+echo "$CHANNEL" > /etc/quotient/channel
+echo "✅ Release channel set to: ${CHANNEL}"
 
 # Write install settings where postinst and first-boot configure read them.
 if [ -n "$INSTALL_SETTINGS" ]; then
@@ -197,7 +207,7 @@ fi
 if [ "${QUOTIENT_INSTALL_SAMBA:-}" = include ] && [ ! -x /usr/sbin/smbd ]; then
     echo "Installing Samba for file sharing (QUOTIENT_INSTALL_SAMBA=include)..."
     if ! DEBIAN_FRONTEND=noninteractive apt-get install -y samba; then
-        echo "❌ Could not install Samba. Install it yourself (sudo apt-get install samba) and rerun,"
+        echo "❌ Could not install Samba. Install it yourself (sudo apt-get install samba) and run the same command again,"
         echo "   or install without file sharing (leave QUOTIENT_INSTALL_SAMBA unset)."
         exit 1
     fi
@@ -215,32 +225,20 @@ if [ "${DEBIAN_FRONTEND:-}" = noninteractive ] ||
     SHOW_REMOTE_NOTE=0
 fi
 echo "Installing quotient-server-tools..."
-INSTALL_OUTPUT=$(apt-get install -y quotient-server-tools 2>&1)
-INSTALL_EXIT=$?
+APT_OUTPUT=$(apt-get install -y -o DPkg::Lock::Timeout=120 quotient-server-tools 2>&1) \
+    || apt_failed "Could not install quotient-server-tools" "$APT_OUTPUT"
+echo "✅ Quotient server tools installed/upgraded"
 
-if [ $INSTALL_EXIT -ne 0 ]; then
-    echo "⚠️  Package installation failed (exit code: $INSTALL_EXIT)"
-    echo "$INSTALL_OUTPUT" | tail -10
-    echo ""
-    echo "Troubleshooting:"
-    echo "  - Check full error output above"
-    echo "  - Verify package dependencies are available"
-    exit 1
+# postinst sets the schedule by channel, and turns the timer off for auto_update=off.
+if systemctl is-enabled quotient-auto-update.timer >/dev/null 2>&1; then
+    case "$CHANNEL" in
+        dev) SCHEDULE="every 15 minutes" ;;
+        preview) SCHEDULE="every hour" ;;
+        *) SCHEDULE="every night around 03:00 New York time" ;;
+    esac
+    echo "✅ Automatic updates are on: Quotient looks for a new version $SCHEDULE"
 else
-    echo "✅ Quotient server tools installed/upgraded"
-fi
-
-# Write channel file so quotient-configure.sh and apply-k8s-manifests.sh use the correct image tags
-mkdir -p /etc/quotient
-echo "$CHANNEL" > /etc/quotient/channel
-echo "✅ Release channel set to: ${CHANNEL}"
-
-# Verify auto-update timer is enabled
-if systemctl list-timers | grep -q "quotient-auto-update.timer"; then
-    echo "✅ Auto-update timer is enabled"
-    echo "   The system will check for updates daily"
-else
-    echo "⚠️  Auto-update timer not found (may need package installation)"
+    echo "ℹ️  Automatic updates are off"
 fi
 
 echo ""
@@ -248,14 +246,11 @@ echo ""
 # mainframe is set up only once it is claimed.
 echo "=== Software installed. Your Mainframe may still be starting. ==="
 echo ""
-echo "Your server is now configured to:"
-echo "  - Pull packages from: $REPO_URL (channel: ${CHANNEL})"
-echo "  - Auto-update every hour on the hour (24/7, with jitter) via systemd timer"
-echo "  - Deploy container images with tag: ${CHANNEL}"
-echo ""
-echo "To manually update: sudo apt-get update && sudo apt-get install -y quotient-server-tools"
-echo "To check update status: systemctl status quotient-auto-update.timer"
-echo "To change channel: edit /etc/quotient/channel and run: sudo apt-get update && sudo apt-get install -y quotient-server-tools"
+echo "Packages come from: $REPO_URL (channel: ${CHANNEL})"
+echo "To update now: sudo systemctl start quotient-auto-update.service"
+echo "To check on updates: sudo quotient doctor"
+echo "To change the release channel: use the web app's Release channel settings, or run the install"
+echo "command again with QUOTIENT_CHANNEL=dev, preview or stable after sudo."
 
 # Setup link (ecosystem #372): apt's output is captured above, so the setup
 # link postinst printed isn't shown. While the mainframe is not set up yet,

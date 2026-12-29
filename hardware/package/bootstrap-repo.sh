@@ -15,14 +15,23 @@
 #   QUOTIENT_INSTALL_HTTP_PORT=auto|80|9191-32767
 #   QUOTIENT_INSTALL_SAMBA=off|include   (off by default; include installs Samba
 #                                         first if it is missing)
-#   QUOTIENT_INSTALL_FIREWALL=auto|off
-#   QUOTIENT_INSTALL_AUTO_UPDATE=on|off
+#   QUOTIENT_INSTALL_FIREWALL=auto|on|off (on turns ufw on; SSH stays open)
+#   QUOTIENT_INSTALL_AUTO_UPDATE=on|off  (Quotient's own updates)
+#   QUOTIENT_INSTALL_OS_UPDATES=leave|security|all  (Ubuntu's updates)
+#   QUOTIENT_INSTALL_OS_RESTART=leave|auto  (auto restarts around 4 AM New York
+#                                         time when an update needs it)
 #   QUOTIENT_INSTALL_DESKTOP_SHORTCUT=on|off  (on by default: on a computer with
 #                                         a desktop, a Quotient launcher on the
 #                                         desktop and in the app menu of the
 #                                         user running sudo)
-# Quotient never changes SSH or the computer name, never turns a firewall on,
-# and never installs Docker. Change the settings later with: sudo quotient configure
+# Quotient never changes SSH or the computer name, and never installs Docker.
+# Change the settings later with: sudo quotient configure
+#
+# Once Quotient is installed, and when there is a terminal, this asks whether the
+# computer is only for Quotient (ecosystem#709). To answer up front:
+#   QUOTIENT_INSTALL_DEDICATED=yes|no    yes: os_updates=all, os_restart=auto and
+#                                         firewall=on. no: leave them alone.
+# DEBIAN_FRONTEND=noninteractive leaves them alone without asking.
 
 set -e
 
@@ -49,12 +58,20 @@ esac
 # install-profile.sh validates again; this only fails fast on typos.
 INSTALL_CONF="/etc/quotient/install.conf"
 INSTALL_SETTINGS=""
-for KEY in http_port samba firewall auto_update desktop_shortcut; do
+# One answer for three settings. A setting that is given itself wins.
+case "${QUOTIENT_INSTALL_DEDICATED:-}" in
+    "") ;;
+    yes) : "${QUOTIENT_INSTALL_OS_UPDATES:=all}" "${QUOTIENT_INSTALL_OS_RESTART:=auto}" "${QUOTIENT_INSTALL_FIREWALL:=on}" ;;
+    no)  : "${QUOTIENT_INSTALL_OS_UPDATES:=leave}" "${QUOTIENT_INSTALL_OS_RESTART:=leave}" ;;
+    *) echo "❌ Invalid QUOTIENT_INSTALL_DEDICATED=$QUOTIENT_INSTALL_DEDICATED (yes or no)"; exit 1 ;;
+esac
+for KEY in http_port samba firewall auto_update os_updates os_restart desktop_shortcut; do
     VAR="QUOTIENT_INSTALL_$(echo "$KEY" | tr '[:lower:]' '[:upper:]')"
     VALUE="${!VAR:-}"
     [ -n "$VALUE" ] || continue
     case "$KEY=$VALUE" in
-        http_port=auto|samba=include|samba=off|firewall=auto|firewall=off|auto_update=on|auto_update=off|desktop_shortcut=on|desktop_shortcut=off) ;;
+        http_port=auto|samba=include|samba=off|firewall=auto|firewall=on|firewall=off|auto_update=on|auto_update=off|desktop_shortcut=on|desktop_shortcut=off) ;;
+        os_updates=leave|os_updates=security|os_updates=all|os_restart=leave|os_restart=auto) ;;
         http_port=*)
             # 80 is the ingress host port; any other port is a NodePort (9191-32767).
             if ! echo "$VALUE" | grep -Eq '^[1-9][0-9]{1,4}$' || \
@@ -62,7 +79,9 @@ for KEY in http_port samba firewall auto_update desktop_shortcut; do
                 echo "❌ Invalid $VAR=$VALUE (auto, 80, or a port from 9191 to 32767)"; exit 1
             fi ;;
         samba=*) echo "❌ Invalid $VAR=$VALUE (include or off)"; exit 1 ;;
-        firewall=*) echo "❌ Invalid $VAR=$VALUE (auto or off)"; exit 1 ;;
+        firewall=*) echo "❌ Invalid $VAR=$VALUE (auto, on or off)"; exit 1 ;;
+        os_updates=*) echo "❌ Invalid $VAR=$VALUE (leave, security or all)"; exit 1 ;;
+        os_restart=*) echo "❌ Invalid $VAR=$VALUE (leave or auto)"; exit 1 ;;
         *) echo "❌ Invalid $VAR=$VALUE (on or off)"; exit 1 ;;
     esac
     INSTALL_SETTINGS="$INSTALL_SETTINGS $KEY=$VALUE"
@@ -216,6 +235,18 @@ if [ "${QUOTIENT_INSTALL_SAMBA:-}" = include ] && [ ! -x /usr/sbin/smbd ]; then
     echo "✅ Samba installed (recorded in /var/lib/quotient/installed/samba)"
 fi
 
+# Ubuntu's own tools for the settings above, before the package: postinst never
+# installs packages. Ubuntu usually has both. Without them the rest still works,
+# and postinst says what is missing.
+install_tool() { # COMMAND PACKAGE
+    command -v "$1" >/dev/null 2>&1 && return 0
+    echo "Installing $2..."
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -o DPkg::Lock::Timeout=120 "$2" >/dev/null 2>&1 \
+        || echo "⚠️  Could not install $2"
+}
+case "$INSTALL_SETTINGS " in *" os_updates=security "*|*" os_updates=all "*) install_tool unattended-upgrade unattended-upgrades ;; esac
+case "$INSTALL_SETTINGS " in *" firewall=on "*) install_tool ufw ufw ;; esac
+
 # Install or upgrade quotient-server-tools
 # Capture the old package state before apt. The setup link still belongs on a
 # repeat run, but the extra first-install guidance does not.
@@ -229,6 +260,11 @@ APT_OUTPUT=$(apt-get install -y -o DPkg::Lock::Timeout=120 quotient-server-tools
     || apt_failed "Could not install quotient-server-tools" "$APT_OUTPUT"
 echo "✅ Quotient server tools installed/upgraded"
 
+# With the newest package installed already, apt didn't run postinst, which applies these.
+case "$INSTALL_SETTINGS " in
+    *" os_"*|*" firewall=on "*) bash /opt/quotient/firstboot/os-settings.sh apply firewall || true ;;
+esac
+
 # postinst sets the schedule by channel, and turns the timer off for auto_update=off.
 if systemctl is-enabled quotient-auto-update.timer >/dev/null 2>&1; then
     case "$CHANNEL" in
@@ -240,6 +276,23 @@ if systemctl is-enabled quotient-auto-update.timer >/dev/null 2>&1; then
 else
     echo "ℹ️  Automatic updates are off"
 fi
+
+# Is this computer only for Quotient (ecosystem#709)? Asked once. Quotient is
+# installed by now and sets itself up in the background, so nothing waits for the
+# answer. Bash reads this script from its standard input, so the question goes to
+# the terminal itself; without one it isn't asked, and nothing changes.
+ask_about_this_computer() {
+    [ "${DEBIAN_FRONTEND:-}" != noninteractive ] || return 0
+    if [ -f /etc/quotient-os-release ] || grep -Eqs '^[[:space:]]*os_updates[[:space:]]*=' "$INSTALL_CONF"; then return 0; fi
+    { : < /dev/tty > /dev/tty; } 2>/dev/null || return 0
+    # Read what was typed during the installation, so that it answers nothing. Bash
+    # has to do it, before quotient: with this script in a pipe, sudo passes the
+    # terminal on only when it is used, and then Ubuntu 26.04's sudo-rs wakes bash
+    # but not a program bash started, which would hang.
+    while read -rs -t 0.3 -n 1000; do :; done < /dev/tty
+    quotient configure --computer < /dev/tty > /dev/tty 2>&1 || true
+}
+ask_about_this_computer
 
 echo ""
 # Not a "complete" headline: first setup keeps running after apt returns, and the

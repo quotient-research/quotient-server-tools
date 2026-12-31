@@ -8,35 +8,35 @@ Codename: dev
 Architectures: amd64
 Components: main
 Description: Quotient server tools - development channel (bleeding edge)
-Date: Tue, 29 Dec 2026 16:50:20 UTC
+Date: Thu, 31 Dec 2026 15:42:59 UTC
 MD5Sum:
  48b08c43b627865e40d3606d7d3fe2d7 953 main/binary-all/Packages
  da93369755c936c40af4e37320a0a6ae 620 main/binary-all/Packages.gz
- fa2bddfa3e9816799ac58059af25387e 870 main/binary-amd64/Packages
- 884b3d3b98f2e0f56b95e189e4a82acf 584 main/binary-amd64/Packages.gz
+ e2e75ed14ec497ecb49c39298eb32b1f 870 main/binary-amd64/Packages
+ bbe37d54e5ab5c45b1d3cfb1c8885a9e 585 main/binary-amd64/Packages.gz
 SHA1:
  d0c5660c948f0544c76a0c99a4681d86e2fd3793 953 main/binary-all/Packages
  a1cac8aa249152bd7a4105655540e9940f63d599 620 main/binary-all/Packages.gz
- 2890ba70eadfb2d83bc865d4fb2f270e4b79a997 870 main/binary-amd64/Packages
- b13a114aa66c93cdde45ff9f6c8d699043cfbb2c 584 main/binary-amd64/Packages.gz
+ b2764ab1269ab3e84b9a9dd05fc839b48a5a135c 870 main/binary-amd64/Packages
+ d514e3af27dad0a67f265624dc8c0307b1707a93 585 main/binary-amd64/Packages.gz
 SHA256:
  194020af92bed2dedc2d1308bbc4d3feaf1ac11c189ac8310b5b5bd403ae28c9 953 main/binary-all/Packages
  139d3b4a1c3d86926a8d74ae3383fd938314bd6332e862b26fa093440bb59106 620 main/binary-all/Packages.gz
- 441a47c108c0737178988ade094c0e8a0fc347049042bc038fb6c88979aaab08 870 main/binary-amd64/Packages
- 9808688ddd9e6e96cf4dca3251be88482f86d7a640d3cd163f798c1e39a25ba7 584 main/binary-amd64/Packages.gz
+ 231a621c7a262d0c6007a7038b572bfdca547e6af93159654c019edd42b144a7 870 main/binary-amd64/Packages
+ 30600e1e14fabd4adce19ca2a112c415574a21207aafb12145b4b263f3b340b6 585 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEElbIxTnIMDIG4GDug8xTPXSnYZ14FAmsz5MwACgkQ8xTPXSnY
-Z17abBAAn0u3eV/a4bU0/rt1n/GGjLxCpx2RP36cOEQbJBo5fu0uz9xchURtuUpT
-pC/T/JTD8oxn3APcZk1yVdHme1A1ZmsMZiGdBL70R5Dq4VxM5AtVq83mAypaNzKY
-PE0+AewkbyJV8rNg6dwCLJPFKrD/7dUDSFRjC+O7oNMwaPaOZ3HMGZYbOxc7ITTm
-FOPx207bB39J6MESRKv9Mbgw4utXjoa09FF6drHJ6FHcUy8vTUJYzRgPJmEQSryp
-dy88wLBZErTx/SjqGbvLZu3elaKJnP2KFObCQs3P4ThBoKkSOHmtQV1Qez2z/1Ju
-T8kx/T3iwB2Yu60g3ITfCQb9C+iUJQ7FmYK+B2zCpPV8uIUFbC0pIadmx7J9Yhjw
-NnzHwfuuXZDcf0VZ4X9JQ/33W90EWluKu8AqGZ1A6wH+Le+orHZ76MCkVPQnRqu0
-6cSdezKpRbEVFMMhX3OG3CfU9ThDADSMq6OD80dm5x0Cj96YF+BTJlb976aKteXz
-FcLDHqknmrpoo8RToqD1nIEo7rx4AQgQJjt8xkAetz0sElnJ+RpY6oPbw4N198Ph
-3YGeCNG8LzPrpa0tYnBzuQxayXxXpIoEu5QGNkiBNcAUmOPYTggNHFjKCGvkQrQO
-GLsP1nnx1oD/whX8Bq4leK7Oymm1DEI4R8qsC6xAGnnEZ1/gyGU=
-=J5UQ
+iQIzBAEBCgAdFiEElbIxTnIMDIG4GDug8xTPXSnYZ14FAms2eAMACgkQ8xTPXSnY
+Z16N6Q/9GMskcOBcXr8WNTdNkZj897ZqbJOQsCmw313XTt5N+Yyp/0FJeZWWDCWI
+gQ7KHJY3w9kwBrhrZ/H85sxEme1xzWkOoguFRMmcSLRE3IVQBRiW6GvOD3nJRAmG
+i8VQzjYCNO1g/+4MQf24VKNaXBEaoyvB5BqjrzAqEqDEt2K7fJ3sy/sgmRehXjJD
+xhE3Een7/6hcuaqLNBYBZyogo/t6e8pWdenLRRhsBwbKSygESWaxFhVMgOg2AdoE
+MTHbPZF56J+CtB/2yeQDKTLNYBpEGbBCtDw9/4rToZ4IWuUFpozmJam6vmBIPZo7
+S1yvjgi3+ZzWkcInB8g5WEAmhbSx2kQrqL8pAFZ61QchDK0OF2A1z23bZhR6Q/vc
+Z6Pv1OZcxU8u4rG4e+6RVUdrm/2jRtRLrr+ei0iRylpnpC38YXwGqWczg8LbS0cT
+ldbVy7Qca2DEuQZbsiWbNPywSEfLh6k6Nc5VAMI/GrbabVoJq1a+AsPTWSoSTNPW
+uuzCEXHwhqzmAnPExH7smuh687lrFagbVw5SAB5MCoFhVWdxbG/pgRhDmsNoe3Av
+vTbSX3/+tpAllDcbPbfAuJ7eW4I4VwrT24UeVg/ZPYr0b4TpGY7FLdMmRFeBxy50
+rCZSZD8H2cBW6iOt5ZvtP8JsDQuQ9aNj8gmYDouOmLpAQes71co=
+=MfKw
 -----END PGP SIGNATURE-----

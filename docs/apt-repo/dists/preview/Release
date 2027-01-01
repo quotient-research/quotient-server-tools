@@ -5,19 +5,19 @@ Codename: preview
 Architectures: amd64
 Components: main
 Description: Quotient server tools - preview channel (pre-release)
-Date: Thu, 31 Dec 2026 17:35:22 UTC
+Date: Fri, 01 Jan 2027 01:19:10 UTC
 MD5Sum:
  0146dbe4e8eb559d7d00299d3eae7cf6 973 main/binary-all/Packages
  f3be2523c0c25617ce5e840f23ad5311 630 main/binary-all/Packages.gz
- a964258d4a1acf8363318a851cc7c407 874 main/binary-amd64/Packages
- ae7d36d02ab8f700c2185a092d27858d 590 main/binary-amd64/Packages.gz
+ 5855c01be6050309afc9db89e2f32090 874 main/binary-amd64/Packages
+ 35b3c8381d1566813f48fa48dcaf84e8 586 main/binary-amd64/Packages.gz
 SHA1:
  cf696fb9ec7ecd62d5d0ce8c9bf4bb6fef8b09bb 973 main/binary-all/Packages
  01c85dd4aaf3f6b3dba1b7ea862ed23a8401b143 630 main/binary-all/Packages.gz
- 812f193380a5b1ff40e2f44eca416558a244bc70 874 main/binary-amd64/Packages
- d9959ba9808b187e6bc688ce3fff5357f979d0f9 590 main/binary-amd64/Packages.gz
+ 5b1fa1b7c9dc25e15efb05ed017c6508f7378808 874 main/binary-amd64/Packages
+ 87251d40043ab52bc36e626d4af92dca9e0327d7 586 main/binary-amd64/Packages.gz
 SHA256:
  4c6d12a50e8a0e921fbc95abd0f0edc49278a1ce4a434ed081df25014d635913 973 main/binary-all/Packages
  71b668566c1fe0489898fbc9aedebcc9ff4ee116e13fb8f117f036c3d0edcdc3 630 main/binary-all/Packages.gz
- dda64e5b0892569abb8648e9da841f3bc404daa22b70cd8fefbdd4f5ade8735a 874 main/binary-amd64/Packages
- be557b530204960908bd0c7fb6b9e7f634ebe33b752fe407f1777ba7bc8eaf5a 590 main/binary-amd64/Packages.gz
+ 51d93bbbab9e43d8b113661d2761ca0c85ce37c63dc434ff6bd9fc37bbd22c05 874 main/binary-amd64/Packages
+ 3628acbf7897b304f85043dd3bd46c69182d7b2ffc5b3c474d9052bcbd317b7c 586 main/binary-amd64/Packages.gz
